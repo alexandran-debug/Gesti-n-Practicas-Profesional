@@ -38,6 +38,7 @@ public class JefeDirecto {
     private String correo;
 
     @NotBlank(message = "El teléfono es obligatorio")
+    @Size(max = 20, message = "El teléfono no puede superar los 20 caracteres")
     @Column(nullable = false, length = 20)
     private String telefono;
 

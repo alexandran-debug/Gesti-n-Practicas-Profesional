@@ -7,9 +7,6 @@ import org.springframework.stereotype.Repository;
 
 import cl.gpp.practicas.model.Profesor;
 
-/**
- * Acceso a datos y operaciones CRUD de profesores.
- */
 @Repository
 public interface ProfesorRepository extends JpaRepository<Profesor, Long> {
 
@@ -18,4 +15,6 @@ public interface ProfesorRepository extends JpaRepository<Profesor, Long> {
     boolean existsByCodigoInstitucional(String codigoInstitucional);
 
     boolean existsByCorreo(String correo);
+
+    Optional<Profesor> findByCorreo(String correo);
 }

@@ -1,0 +1,118 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel principal | GPP</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+        header {
+            background: #17365d;
+            color: white;
+            padding: 22px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        header h1 { margin: 0; font-size: 28px; }
+        header p { margin: 5px 0 0; color: #dbeafe; }
+        main {
+            width: min(1000px, 90%);
+            margin: 45px auto;
+        }
+        .welcome, .card {
+            background: white;
+            border-radius: 12px;
+            padding: 28px;
+            box-shadow: 0 4px 15px #0f172a12;
+            margin-bottom: 22px;
+        }
+        .welcome h2 { margin-top: 0; color: #17365d; }
+        .role {
+            display: inline-block;
+            background: #dbeafe;
+            color: #17365d;
+            padding: 8px 13px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 13px;
+        }
+        .card h3 { color: #17365d; margin-top: 0; }
+        .logout {
+            background: #dc2626;
+            color: white;
+            border: 0;
+            padding: 11px 18px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .logout:hover { background: #b91c1c; }
+        footer {
+            text-align: center;
+            color: #64748b;
+            padding: 25px;
+            font-size: 13px;
+        }
+        @media (max-width: 600px) {
+            header { padding: 20px 5%; }
+            main { margin: 25px auto; }
+            .welcome, .card { padding: 21px; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div>
+        <h1>GPP</h1>
+        <p>Gestión de Prácticas Profesionales</p>
+    </div>
+    <form th:action="@{/logout}" method="post">
+        <button class="logout" type="submit">Cerrar sesión</button>
+    </form>
+</header>
+
+<main>
+    <section class="welcome">
+        <h2>Panel principal</h2>
+        <p>Bienvenido/a al Sistema de Gestión de Prácticas Profesionales.</p>
+        <p>
+            <strong>Cuenta:</strong>
+            <span th:text="${correo}">usuario@ejemplo.cl</span>
+        </p>
+        <span class="role" th:text="${tipoUsuario}">Tipo de usuario</span>
+    </section>
+
+    <section class="card">
+        <h3>Gestión de prácticas profesionales</h3>
+        <p>
+            Desde este sistema se administra la información de estudiantes,
+            profesores, empresas y prácticas profesionales.
+        </p>
+        <p th:if="${esProfesor}">
+            Tu perfil de profesor cuenta con permisos de administración
+            para gestionar los registros del sistema.
+        </p>
+        <p th:if="${esEstudiante}">
+            Desde tu perfil puedes consultar y registrar tus propias
+            prácticas profesionales.
+        </p>
+    </section>
+</main>
+
+<footer>
+    GPP – Gestión de Prácticas Profesionales
+</footer>
+
+</body>
+</html>

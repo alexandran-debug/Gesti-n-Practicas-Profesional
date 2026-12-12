@@ -1,10 +1,13 @@
 package cl.gpp.practicas.service;
 
+
+import jakarta.persistence.EntityNotFoundException;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import cl.gpp.practicas.audit.AuditoriaService;
 import cl.gpp.practicas.model.Profesor;
 import cl.gpp.practicas.repository.ProfesorRepository;
 import cl.gpp.practicas.repository.PracticaProfesionalRepository;
@@ -19,19 +22,22 @@ public class ProfesorService {
 
     private final ProfesorRepository profesorRepository;
     private final PracticaProfesionalRepository practicaRepository;
+    private final AuditoriaService auditoriaService;
 
     public ProfesorService(
             ProfesorRepository profesorRepository,
-            PracticaProfesionalRepository practicaRepository) {
+            PracticaProfesionalRepository practicaRepository,
+            AuditoriaService auditoriaService) {
         this.profesorRepository = profesorRepository;
         this.practicaRepository = practicaRepository;
+        this.auditoriaService = auditoriaService;
     }
 
     public Profesor guardar(Profesor profesor) {
         if (profesorRepository.existsByCodigoInstitucional(
                 profesor.getCodigoInstitucional())) {
             throw new IllegalArgumentException(
-                    "El código institucional ya está registrado.");
+                    "El cÃ³digo institucional ya estÃ¡ registrado.");
         }
 
         if (profesorRepository.existsByCorreo(profesor.getCorreo())) {
@@ -39,7 +45,16 @@ public class ProfesorService {
                     "El correo ya se encuentra registrado.");
         }
 
-        return profesorRepository.save(profesor);
+        Profesor profesorGuardado = profesorRepository.save(profesor);
+
+        auditoriaService.registrar(
+                "CREAR",
+                "PROFESOR",
+                profesorGuardado.getId(),
+                "Se registrÃ³ el profesor: " + profesorGuardado.getNombreCompleto()
+        );
+
+        return profesorGuardado;
     }
 
     @Transactional(readOnly = true)
@@ -50,8 +65,8 @@ public class ProfesorService {
     @Transactional(readOnly = true)
     public Profesor buscarPorId(Long id) {
         return profesorRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException(
-                        "No se encontró el profesor con ID: " + id));
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "No se encontrÃ³ el profesor con ID: " + id));
     }
 
     public Profesor actualizar(Long id, Profesor datos) {
@@ -62,7 +77,7 @@ public class ProfesorService {
                 && profesorRepository.existsByCodigoInstitucional(
                         datos.getCodigoInstitucional())) {
             throw new IllegalArgumentException(
-                    "El código institucional ya pertenece a otro profesor.");
+                    "El cÃ³digo institucional ya pertenece a otro profesor.");
         }
 
         if (!profesor.getCorreo().equals(datos.getCorreo())
@@ -77,16 +92,34 @@ public class ProfesorService {
         profesor.setDepartamento(datos.getDepartamento());
         profesor.setCodigoInstitucional(datos.getCodigoInstitucional());
 
-        return profesorRepository.save(profesor);
+        Profesor profesorActualizado = profesorRepository.save(profesor);
+
+        auditoriaService.registrar(
+                "ACTUALIZAR",
+                "PROFESOR",
+                profesorActualizado.getId(),
+                "Se actualizaron los datos del profesor: "
+                        + profesorActualizado.getNombreCompleto()
+        );
+
+        return profesorActualizado;
     }
 
     public void eliminar(Long id) {
         if (practicaRepository.existsByProfesorSupervisorId(id)) {
             throw new IllegalArgumentException(
-                    "No se puede eliminar el profesor porque supervisa prácticas profesionales.");
+                    "No se puede eliminar el profesor porque supervisa prÃ¡cticas profesionales.");
         }
 
         Profesor profesor = buscarPorId(id);
+
+        auditoriaService.registrar(
+                "ELIMINAR",
+                "PROFESOR",
+                profesor.getId(),
+                "Se eliminÃ³ el profesor: " + profesor.getNombreCompleto()
+        );
+
         profesorRepository.delete(profesor);
     }
 }

@@ -2,6 +2,7 @@ package cl.gpp.practicas.service;
 
 import java.util.List;
 
+import jakarta.persistence.EntityNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -59,7 +60,7 @@ public class PracticaProfesionalService {
     @Transactional(readOnly = true)
     public PracticaProfesional buscarPorId(Long id) {
         return practicaRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException(
+                .orElseThrow(() -> new EntityNotFoundException(
                         "No se encontró la práctica con ID: " + id));
     }
 

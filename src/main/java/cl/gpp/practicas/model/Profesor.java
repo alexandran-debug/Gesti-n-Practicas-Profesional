@@ -20,6 +20,7 @@ public class Profesor extends Persona {
     private String departamento;
 
     @NotBlank(message = "El código institucional es obligatorio")
+    @Size(max = 30, message = "El código institucional no puede superar los 30 caracteres")
     @Column(nullable = false, unique = true, length = 30)
     private String codigoInstitucional;
 

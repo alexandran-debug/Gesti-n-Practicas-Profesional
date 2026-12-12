@@ -1,10 +1,13 @@
 package cl.gpp.practicas.service;
 
+
+import jakarta.persistence.EntityNotFoundException;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import cl.gpp.practicas.audit.AuditoriaService;
 import cl.gpp.practicas.model.Estudiante;
 import cl.gpp.practicas.repository.EstudianteRepository;
 import cl.gpp.practicas.repository.PracticaProfesionalRepository;
@@ -19,18 +22,21 @@ public class EstudianteService {
 
     private final EstudianteRepository estudianteRepository;
     private final PracticaProfesionalRepository practicaRepository;
+    private final AuditoriaService auditoriaService;
 
     public EstudianteService(
             EstudianteRepository estudianteRepository,
-            PracticaProfesionalRepository practicaRepository) {
+            PracticaProfesionalRepository practicaRepository,
+            AuditoriaService auditoriaService) {
         this.estudianteRepository = estudianteRepository;
         this.practicaRepository = practicaRepository;
+        this.auditoriaService = auditoriaService;
     }
 
     public Estudiante guardar(Estudiante estudiante) {
         if (estudianteRepository.existsByMatricula(estudiante.getMatricula())) {
             throw new IllegalArgumentException(
-                    "La matrícula ya se encuentra registrada.");
+                    "La matrÃ­cula ya se encuentra registrada.");
         }
 
         if (estudianteRepository.existsByCorreo(estudiante.getCorreo())) {
@@ -38,7 +44,16 @@ public class EstudianteService {
                     "El correo ya se encuentra registrado.");
         }
 
-        return estudianteRepository.save(estudiante);
+        Estudiante estudianteGuardado = estudianteRepository.save(estudiante);
+
+        auditoriaService.registrar(
+                "CREAR",
+                "ESTUDIANTE",
+                estudianteGuardado.getId(),
+                "Se registrÃ³ el estudiante: " + estudianteGuardado.getNombreCompleto()
+        );
+
+        return estudianteGuardado;
     }
 
     @Transactional(readOnly = true)
@@ -49,8 +64,8 @@ public class EstudianteService {
     @Transactional(readOnly = true)
     public Estudiante buscarPorId(Long id) {
         return estudianteRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException(
-                        "No se encontró el estudiante con ID: " + id));
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "No se encontrÃ³ el estudiante con ID: " + id));
     }
 
     public Estudiante actualizar(Long id, Estudiante datos) {
@@ -59,7 +74,7 @@ public class EstudianteService {
         if (!estudiante.getMatricula().equals(datos.getMatricula())
                 && estudianteRepository.existsByMatricula(datos.getMatricula())) {
             throw new IllegalArgumentException(
-                    "La matrícula ya pertenece a otro estudiante.");
+                    "La matrÃ­cula ya pertenece a otro estudiante.");
         }
 
         if (!estudiante.getCorreo().equals(datos.getCorreo())
@@ -74,17 +89,35 @@ public class EstudianteService {
         estudiante.setCarrera(datos.getCarrera());
         estudiante.setMatricula(datos.getMatricula());
 
-        return estudianteRepository.save(estudiante);
+        Estudiante estudianteActualizado = estudianteRepository.save(estudiante);
+
+        auditoriaService.registrar(
+                "ACTUALIZAR",
+                "ESTUDIANTE",
+                estudianteActualizado.getId(),
+                "Se actualizaron los datos del estudiante: "
+                        + estudianteActualizado.getNombreCompleto()
+        );
+
+        return estudianteActualizado;
     }
 
     public void eliminar(Long id) {
 
         if (practicaRepository.existsByEstudianteId(id)) {
             throw new IllegalArgumentException(
-                    "No se puede eliminar el estudiante porque tiene prácticas profesionales asociadas.");
+                    "No se puede eliminar el estudiante porque tiene prÃ¡cticas profesionales asociadas.");
         }
 
         Estudiante estudiante = buscarPorId(id);
+
+        auditoriaService.registrar(
+                "ELIMINAR",
+                "ESTUDIANTE",
+                estudiante.getId(),
+                "Se eliminÃ³ el estudiante: " + estudiante.getNombreCompleto()
+        );
+
         estudianteRepository.delete(estudiante);
     }
 }

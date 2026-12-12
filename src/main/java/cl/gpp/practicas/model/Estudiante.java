@@ -20,6 +20,7 @@ public class Estudiante extends Persona {
     private String carrera;
 
     @NotBlank(message = "El número de matrícula es obligatorio")
+    @Size(max = 30, message = "La matrícula no puede superar los 30 caracteres")
     @Column(nullable = false, unique = true, length = 30)
     private String matricula;
 

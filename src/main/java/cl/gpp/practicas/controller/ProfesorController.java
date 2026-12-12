@@ -4,18 +4,16 @@ import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import cl.gpp.practicas.model.Profesor;
 import cl.gpp.practicas.service.ProfesorService;
-
 import jakarta.validation.Valid;
 
-/**
- * Expone las operaciones CRUD de los perfiles de profesores.
- */
 @RestController
 @RequestMapping("/api/practicas/profesores")
+@PreAuthorize("hasRole('PROFESOR')")
 public class ProfesorController {
 
     private final ProfesorService profesorService;
